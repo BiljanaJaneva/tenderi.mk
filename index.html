@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тендери на министерствата | Склучени договори</title>
+<meta name="description" content="Јавен преглед на склучените договори за јавни набавки на министерствата во Северна Македонија, по министерства, месеци и години.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23257de0'/%3E%3Cpath d='M4 12V8M8 12V4M12 12V6' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<script>
+  // Темата се поставува пред исцртување, за да нема трепкање
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js"
+        integrity="sha384-QNblkbyxBIEDBeWMlGbRmPym07awAt0w3j/IL6gBfgQ85NJYarUUYonyyUpT8zPS" crossorigin="anonymous"></script>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f3f5f7; --surface: #ffffff; --ink: #191919; --ink-2: #5c6068; --line: #dfe3e8; --grid: #eceff2;
+  --accent: #2370cd; --accent-soft: #e6f0fc; --muted-bar: #c3cad3;
+  --warn-bg: #fff3d6; --warn-line: #e5b64a; --bad: #b3292a;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #101113; --surface: #191919; --ink: #efefef; --ink-2: #a3a7ad; --line: #33363b; --grid: #292b2f;
+  --accent: #6aabf1; --accent-soft: #1c2c40; --muted-bar: #4a4f57;
+  --warn-bg: #352a10; --warn-line: #8a6a1c; --bad: #f08a8b;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+header .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; padding-top: 28px; padding-bottom: 20px; }
+h1 { font-size: clamp(1.45rem, 3.4vw, 2rem); line-height: 1.2; margin: 0 0 4px; letter-spacing: -.01em; text-wrap: balance; }
+header p { margin: 0; color: var(--ink-2); max-width: 62ch; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 14px; min-height: 40px; cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: default; }
+
+.notice { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; }
+
+.filters { position: sticky; top: 0; z-index: 5; background: var(--page); border-bottom: 1px solid var(--line); }
+.filters .wrap { display: grid; grid-template-columns: minmax(200px, 1.6fr) minmax(110px, .6fr) minmax(130px, .7fr) minmax(200px, 1.6fr) auto auto; gap: 12px; align-items: end; padding-top: 12px; padding-bottom: 12px; }
+.field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.field > label, .field > .lbl { font-size: 13px; color: var(--ink-2); }
+.field select, .field input { width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-height: 40px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; padding: 7px 12px; min-height: 38px; cursor: pointer; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.seg.small button { min-height: 32px; padding: 4px 10px; font-size: 14px; }
+
+main.wrap { padding-top: 20px; padding-bottom: 28px; }
+.kpis { display: grid; grid-template-columns: 1.35fr .8fr 1fr 1.5fr 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 16px; }
+.kpi { padding: 16px 18px; min-width: 0; border-left: 1px solid var(--line); }
+.kpi:first-child { border-left: 0; }
+.kpi h2 { font-size: 13px; font-weight: 500; color: var(--ink-2); margin: 0 0 4px; }
+.kpi .v { font-size: 1.45rem; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.kpi:first-child .v { font-size: 1.8rem; }
+.kpi .v.text { font-size: 1.1rem; }
+.kpi .s { font-size: 13px; color: var(--ink-2); }
+
+.charts { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 16px; align-items: start; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+.stack { display: grid; gap: 16px; min-width: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.card h2 { font-size: 1.05rem; margin: 0; line-height: 1.3; }
+.card .sub { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
+.plot { position: relative; }
+#trendPlot { height: 290px; }
+.donut { display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: center; }
+.donut .plot { height: 190px; }
+.legend { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.legend li { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: baseline; padding: 5px 0; border-top: 1px solid var(--grid); }
+.legend li:first-child { border-top: 0; }
+.legend i { width: 11px; height: 11px; border-radius: 3px; }
+.legend b { font-variant-numeric: tabular-nums; font-weight: 600; }
+.empty { color: var(--ink-2); padding: 28px 0; text-align: center; }
+
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; border-bottom: 1px solid var(--line); padding: 0; white-space: nowrap; }
+th button { all: unset; box-sizing: border-box; cursor: pointer; padding: 9px 10px; width: 100%; font-weight: 600; color: var(--ink-2); font-size: 13px; }
+th button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+th[aria-sort] button { color: var(--ink); }
+th .ar { display: inline-block; width: 1em; }
+td { padding: 10px; border-bottom: 1px solid var(--grid); vertical-align: top; overflow-wrap: anywhere; }
+td.num, th.num button { text-align: right; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.nw { white-space: nowrap; }
+td small { color: var(--ink-2); display: block; }
+td .tag { color: var(--bad); font-weight: 600; font-size: 13px; }
+td a { color: var(--accent); }
+.pager { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding-top: 14px; }
+.pager div { display: flex; gap: 8px; align-items: center; }
+.pager select { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-height: 40px; }
+footer { color: var(--ink-2); font-size: 14px; padding: 8px 0 40px; }
+footer p { max-width: 85ch; margin: 0 0 8px; }
+footer a { color: var(--accent); }
+
+@media (max-width: 1080px) {
+  .filters .wrap { grid-template-columns: 2fr 1fr 1fr; }
+  .kpis { grid-template-columns: repeat(6, 1fr); }
+  .kpi { grid-column: span 2; border-top: 1px solid var(--line); }
+  .kpi:nth-child(-n+3) { border-top: 0; }
+  .kpi:nth-child(n+4) { grid-column: span 3; }
+  .kpi:nth-child(4) { border-left: 0; }
+  .charts { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .wrap { padding-left: 14px; padding-right: 14px; }
+  .filters { position: static; }
+  .filters .wrap { grid-template-columns: 1fr 1fr; }
+  .filters .wide { grid-column: 1 / -1; }
+  .kpis { grid-template-columns: 1fr; }
+  .kpi, .kpi:nth-child(n) { grid-column: auto; border-left: 0; border-top: 1px solid var(--line); padding: 12px 16px; }
+  .kpi:first-child { border-top: 0; }
+  .donut { grid-template-columns: 1fr; }
+  .donut .plot { max-width: 220px; width: 100%; margin: 0 auto; }
+  /* табелата станува листа од картички */
+  thead { display: none; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  tr { border-bottom: 1px solid var(--line); padding: 10px 0; }
+  td, td.num { border: 0; padding: 3px 0; text-align: left; white-space: normal; }
+  td::before { content: attr(data-l) ": "; color: var(--ink-2); font-size: 13px; }
+  td.empty::before { content: none; }
+  td small { display: inline; }
+}
+@media print { .filters, .actions, .pager { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Тендери на министерствата</h1>
+      <p>Склучени договори за јавни набавки во Северна Македонија, од 2024 година до денес.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="importBtn" type="button">Рачен увоз (CSV/JSON)</button>
+      <input type="file" id="importFile" accept=".csv,.json,text/csv,application/json" hidden>
+      <button class="btn" id="themeBtn" type="button"></button>
+    </div>
+  </div>
+</header>
+
+<section class="filters" aria-label="Филтри">
+  <div class="wrap">
+    <div class="field wide"><label for="fMin">Министерство</label><select id="fMin"></select></div>
+    <div class="field"><label for="fYear">Година</label><select id="fYear"></select></div>
+    <div class="field"><label for="fMonth">Месец</label><select id="fMonth"></select></div>
+    <div class="field wide"><label for="fText">Предмет или добитник</label><input id="fText" type="search" placeholder="пр. горива, лекови, име на фирма" autocomplete="off"></div>
+    <div class="field"><span class="lbl" id="mLbl">Графикони по</span>
+      <div class="seg" role="group" aria-labelledby="mLbl" id="metric">
+        <button type="button" data-m="amount" aria-pressed="true">Износ</button>
+        <button type="button" data-m="count" aria-pressed="false">Број</button>
+      </div>
+    </div>
+    <button class="btn" id="resetBtn" type="button">Исчисти</button>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="notice" id="notice" role="status" hidden></div>
+
+  <section class="kpis" aria-label="Клучни бројки">
+    <div class="kpi"><h2>Вкупна вредност (со ДДВ)</h2><div class="v" id="kSum">–</div><div class="s" id="kSumFull"></div></div>
+    <div class="kpi"><h2>Број на договори</h2><div class="v" id="kCount">–</div></div>
+    <div class="kpi"><h2>Просечно по договор</h2><div class="v" id="kAvg">–</div></div>
+    <div class="kpi"><h2>Најголема потрошувачка</h2><div class="v text" id="kTop">–</div><div class="s" id="kTopV"></div></div>
+    <div class="kpi"><h2>Последно освежување</h2><div class="v text" id="kUpd">–</div><div class="s" id="kUpdT"></div></div>
+  </section>
+
+  <section class="charts" aria-label="Графикони">
+    <div class="stack">
+      <div class="card">
+        <div class="card-head">
+          <div><h2 id="trendTitle">Тренд</h2><p class="sub" id="trendSub"></p></div>
+          <div class="seg small" role="group" aria-label="Приказ на трендот" id="trendMode">
+            <button type="button" data-t="month" aria-pressed="true">По месеци</button>
+            <button type="button" data-t="year" aria-pressed="false">По години</button>
+          </div>
+        </div>
+        <div class="plot" id="trendPlot"><canvas id="cTrend" role="img"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h2>Вид на постапка</h2><p class="sub" id="procSub"></p></div></div>
+        <div class="donut">
+          <div class="plot"><canvas id="cProc" role="img"></canvas></div>
+          <ul class="legend" id="procLegend"></ul>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>Споредба по министерства</h2><p class="sub" id="minSub"></p></div></div>
+      <div class="plot" id="minPlot"><canvas id="cMin" role="img"></canvas></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="tblTitle">
+    <div class="card-head"><div><h2 id="tblTitle">Договори</h2><p class="sub" id="tblSub"></p></div></div>
+    <div class="table-scroll"><table>
+      <thead><tr id="thead"></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+    <div class="pager">
+      <div><label for="pSize">Редови</label><select id="pSize"><option>25</option><option>50</option><option>100</option></select></div>
+      <div><button class="btn" id="prev" type="button">Претходна</button><span id="pInfo"></span><button class="btn" id="next" type="button">Следна</button></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p>Извор: <a href="https://e-nabavki.gov.mk/PublicAccess/home.aspx#/contracts/0" target="_blank" rel="noopener">Електронски систем за јавни набавки (ЕСЈН)</a>. Ова не е официјална страница на државен орган. За точноста на внесените податоци одговараат договорните органи.</p>
+  <p>Износите се вредност на договорот со ДДВ, според датумот на склучување. Рамковните спогодби и раскинатите договори се вклучени. Управите, бироата и инспекторатите во состав се пресметани кај своето министерство. Министерствата што го смениле името се прикажани одделно, под името од времето на договорот.</p>
+</div></footer>
+
+<script>
+'use strict';
+/* ============================== Помошни функции ============================== */
+const $ = id => document.getElementById(id);
+const MONTHS = ['Јануари','Февруари','Март','Април','Мај','Јуни','Јули','Август','Септември','Октомври','Ноември','Декември'];
+const MON = ['јан','фев','мар','апр','мај','јун','јул','авг','сеп','окт','ное','дек'];
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+function num(n, d = 0) {                       // 1.234.567,89
+  const [a, b] = Math.abs(n).toFixed(d).split('.');
+  return (n < 0 ? '-' : '') + a.replace(/\B(?=(\d{3})+$)/g, '.') + (b ? ',' + b : '');
+}
+function short(n) {                            // 1,25 млрд.
+  if (n >= 1e9) return num(n / 1e9, 2) + ' млрд.';
+  if (n >= 1e6) return num(n / 1e6, n >= 1e8 ? 0 : 1) + ' млн.';
+  if (n >= 1e3) return num(n / 1e3) + ' илј.';
+  return num(n);
+}
+const contractsWord = n => num(n) + (n % 10 === 1 && n % 100 !== 11 ? ' договор' : ' договори');
+const metricText = n => state.metric === 'amount' ? short(n) + ' ден.' : contractsWord(n);
+const axisText = n => state.metric === 'amount' ? short(n).replace(/,0+(?= )/, '') : (Number.isInteger(n) ? num(n) : '');
+const fmtDate = d => d.split('-').reverse().join('.');
+const minShort = m => { const s = m.replace(/^Министерство за\s+/i, ''); return s.charAt(0).toUpperCase() + s.slice(1); };
+
+// Пребарувањето работи и на кирилица и на латиница
+const LAT = {а:'a',б:'b',в:'v',г:'g',д:'d',ѓ:'gj',е:'e',ж:'z',з:'z',ѕ:'dz',и:'i',ј:'j',к:'k',л:'l',љ:'lj',м:'m',н:'n',њ:'nj',о:'o',п:'p',р:'r',с:'s',т:'t',ќ:'kj',у:'u',ф:'f',х:'h',ц:'c',ч:'c',џ:'dz',ш:'s'};
+const fold = s => String(s || '').toLowerCase().replace(/[а-ѿ]/g, c => LAT[c] ?? c).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+function el(tag, text, cls) {                  // безбедно: секогаш textContent
+  const e = document.createElement(tag);
+  if (text != null) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+
+/* ============================== Состојба ============================== */
+let DATA = [], lastUpdated = null;
+const state = { min: '', year: '', month: '', text: '', metric: 'amount', trend: 'month', sort: 'date', dir: -1, page: 1, size: 25 };
+const charts = {};
+
+/* ============================== Податоци ============================== */
+function ministryName(authority) {             // исто правило како во fetch_tenders.py
+  const m = /министерство за\s+(.+)/i.exec(String(authority || '').replace(/\s+/g, ' ').trim());
+  if (!m) return null;
+  let n = m[1].toLowerCase().split(/\s+[-–]\s*|[-–]\s+|[-–,]\s*(?=(?:биро|управа|сектор|државен|инспекторат)(?:\s|$))/)[0];
+  n = n.replace(/\s+на\s+(рсм|рм|република\s+(северна\s+)?македонија)(\s.*)?$/, '').replace(/^[ ,.\-–]+|[ ,.\-–]+$/g, '');
+  return n ? 'Министерство за ' + n : null;
+}
+function parseAmount(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  let s = String(v || '').replace(/[^\d.,-]/g, '').replace(/[.,]+$/, '');
+  const c = s.lastIndexOf(','), d = s.lastIndexOf('.');
+  if (c >= 0 && d >= 0) s = c > d ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  else if (/^-?\d{1,3}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, '');
+  else s = s.replace(',', '.');
+  const n = parseFloat(s);
+  return isFinite(n) ? n : 0;
+}
+function parseDate(v) {
+  const s = String(v || '').trim();
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s), y, mo, d;
+  if (m) [, y, mo, d] = m;
+  else if ((m = /^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/.exec(s))) [, d, mo, y] = m;
+  else return null;
+  if (+mo < 1 || +mo > 12 || +d < 1 || +d > 31) return null;
+  return `${y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}`;
+}
+// Имиња на колони што ги прифаќа рачниот увоз (вклучително и CSV од ЕСЈН)
+const ALIASES = {
+  date: ['date', 'датум на договор', 'датум на склучување', 'датум'],
+  authority: ['authority', 'ministry', 'договорен орган', 'министерство'],
+  subject: ['subject', 'предмет на договорот', 'предмет на договор', 'предмет'],
+  supplier: ['supplier', 'носител на набавката', 'добитник', 'фирма'],
+  amount: ['amount', 'вредност на договорот со ддв', 'вредност на договорот', 'износ (мкд)', 'износ', 'вредност'],
+  procedure: ['procedure', 'вид на постапка', 'постапка'],
+  contractNumber: ['contractnumber', 'број на оглас', 'број на договор', 'број на договор / оглас', 'број']
+};
+function toRecord(o) {
+  const date = parseDate(o.date), authority = String(o.authority || o.ministry || '').trim();
+  const ministry = ministryName(authority) || ministryName(o.ministry);
+  if (!date || !ministry) return null;
+  const r = {
+    date, year: +date.slice(0, 4), month: +date.slice(5, 7), ministry, authority,
+    subject: String(o.subject || ''), supplier: String(o.supplier || ''), amount: parseAmount(o.amount),
+    procedure: String(o.procedure || '').trim() || 'Непозната', contractNumber: String(o.contractNumber || ''),
+    entityId: /^[0-9a-f-]{36}$/i.test(o.entityId || '') ? o.entityId : '', terminated: !!o.terminated
+  };
+  r._s = fold(r.subject + ' ' + r.supplier + ' ' + r.contractNumber);
+  return r;
+}
+function setData(list, updated) {
+  const recs = list.map(toRecord).filter(Boolean);
+  if (!recs.length) throw new Error('нема ниту еден договор на министерство со валиден датум');
+  DATA = recs; lastUpdated = updated || null;
+  buildFilters(); render();
+  return { ok: recs.length, skipped: list.length - recs.length };
+}
+function parseCSV(text) {
+  text = text.replace(/^\uFEFF/, '').replace(/^sep=.\r?\n/i, '');
+  const first = text.split(/\r?\n/, 1)[0];
+  const sep = [';', '\t', ',', '|'].sort((a, b) => first.split(b).length - first.split(a).length)[0];
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"' && cell === '') q = true;
+    else if (ch === sep) { row.push(cell); cell = ''; }
+    else if (ch === '\n') { row.push(cell.replace(/\r$/, '')); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  const head = (rows.shift() || []).map(h => h.trim().toLowerCase()), idx = {};
+  for (const k in ALIASES) for (const a of ALIASES[k]) { const i = head.indexOf(a); if (i >= 0) { idx[k] = i; break; } }
+  const missing = ['date', 'authority', 'amount'].filter(k => idx[k] == null);
+  if (missing.length) throw new Error('недостасуваат колони: ' + missing.map(k => ({ date: 'Датум', authority: 'Министерство', amount: 'Износ' })[k]).join(', '));
+  return rows.filter(r => r.some(c => c.trim())).map(r => Object.fromEntries(Object.entries(idx).map(([k, i]) => [k, (r[i] || '').trim()])));
+}
+async function importFile(file) {
+  try {
+    const buf = await file.arrayBuffer(); let text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { text = new TextDecoder('windows-1251').decode(buf); }
+    let list, upd = null;
+    if (/^\s*[\[{]/.test(text)) { const j = JSON.parse(text); list = Array.isArray(j) ? j : j.contracts; upd = j.lastUpdated; }
+    else list = parseCSV(text);
+    if (!Array.isArray(list)) throw new Error('непознат формат');
+    const r = setData(list, upd);
+    notice(`Увезени се ${contractsWord(r.ok)} од „${file.name}“` + (r.skipped ? `, а ${num(r.skipped)} редови се прескокнати (не се на министерство или немаат датум)` : '') + '. Увозот го гледаш само ти, до следното отворање на страницата.');
+  } catch (e) { notice(`„${file.name}“ не може да се увезе: ${e.message}. Прикажаните податоци не се сменети.`); }
+}
+function notice(t) { $('notice').textContent = t; $('notice').hidden = !t; }
+
+/* Примерни податоци: се користат САМО ако нема data.json. Фирмите се измислени. */
+function mockData() {
+  let s = 20240101; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
+  const mins = ['внатрешни работи','одбрана','финансии','здравство','транспорт','образование и наука','земјоделство, шумарство и водостопанство','животна средина и просторно планирање','дигитална трансформација','енергетика, рударство и минерални суровини','правда','култура и туризам'];
+  const subj = ['Набавка на компјутерска опрема','Одржување на возила','Канцелариски материјали','Течни горива','Одржување на софтвер','Услуги за чистење','Реконструкција на објект','Електрична енергија','Печатарски услуги','Лабораториска опрема'];
+  const firms = ['Алфа','Бета','Гама','Делта','Омега','Сигма'].map(x => `Пример-фирма ${x} ДОО`);
+  const proc = ['Отворена постапка','Поедноставена отворена постапка','Поедноставена отворена постапка','Набавки од мала вредност','Набавки од мала вредност','Постапка со преговарање без претходно објавување на оглас','Посебни услуги'];
+  const today = new Date().toISOString().slice(0, 10), out = [];
+  for (let y = 2024; y <= 2026; y++) for (let m = 1; m <= 12; m++) for (let i = 0; i < 14; i++) {
+    const date = `${y}-${String(m).padStart(2, '0')}-${String(1 + Math.floor(rnd() * 28)).padStart(2, '0')}`, p = pick(proc);
+    if (date > today) continue;
+    const base = p.startsWith('Отворена') ? 4e6 : p.startsWith('Набавки') ? 2e5 : 1e6;
+    out.push({ date, authority: 'Министерство за ' + mins[Math.floor(rnd() * rnd() * mins.length)], subject: 'ПРИМЕР: ' + pick(subj), supplier: pick(firms),
+      amount: Math.round(base * (0.4 + rnd() * 4)), procedure: p, contractNumber: `${1000 + out.length}/${y}` });
+  }
+  return out;
+}
+async function load() {
+  try {
+    const r = await fetch('./data.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    setData(j.contracts || j, j.lastUpdated);
+    const age = (Date.now() - new Date(lastUpdated)) / 864e5;
+    if (age > 3) notice(`Податоците не се освежени ${Math.floor(age)} дена. Прикажани се последните успешно преземени.`);
+  } catch (e) {
+    console.warn('data.json:', e.message);
+    setData(mockData(), null);
+    notice('ПРИМЕРНИ ПОДАТОЦИ: data.json не е пронајден, па износите и фирмите подолу се измислени и служат само за тестирање на изгледот.');
+  }
+}
+
+/* ============================== Филтри ============================== */
+function options(sel, items, value) {
+  sel.replaceChildren(...items.map(([v, t]) => { const o = el('option', t); o.value = v; return o; }));
+  sel.value = value; if (sel.selectedIndex < 0) sel.value = '';
+  return sel.value;
+}
+function buildFilters() {
+  const mins = [...new Set(DATA.map(d => d.ministry))].sort((a, b) => a.localeCompare(b, 'mk'));
+  const years = [...new Set([2024, 2025, 2026, ...DATA.map(d => d.year)])].sort((a, b) => b - a);
+  state.min = options($('fMin'), [['', 'Сите'], ...mins.map(m => [m, minShort(m)])], state.min);
+  state.year = options($('fYear'), [['', 'Сите'], ...years.map(y => [String(y), String(y)])], state.year);
+  state.month = options($('fMonth'), [['', 'Цела година'], ...MONTHS.map((m, i) => [String(i + 1), m])], state.month);
+}
+function filtered(ignoreMinistry) {
+  const words = fold(state.text).split(/\s+/).filter(Boolean);
+  return DATA.filter(d => (ignoreMinistry || !state.min || d.ministry === state.min) && (!state.year || d.year === +state.year) &&
+    (!state.month || d.month === +state.month) && words.every(w => d._s.includes(w)));
+}
+const val = d => state.metric === 'amount' ? d.amount : 1;
+const total = a => a.reduce((s, d) => s + val(d), 0);
+function group(rows, key) { const m = new Map(); for (const d of rows) m.set(d[key], (m.get(d[key]) || 0) + val(d)); return [...m].sort((a, b) => b[1] - a[1]); }
+
+/* ============================== KPI ============================== */
+function renderKpis(rows) {
+  const sum = rows.reduce((s, d) => s + d.amount, 0);
+  $('kSum').textContent = short(sum) + ' ден.';
+  $('kSumFull').textContent = sum >= 1e3 ? num(sum) + ' МКД' : '';
+  $('kCount').textContent = num(rows.length);
+  $('kAvg').textContent = rows.length ? short(sum / rows.length) + ' ден.' : '–';
+  const m = new Map(); for (const d of rows) m.set(d.ministry, (m.get(d.ministry) || 0) + d.amount);
+  const top = [...m].sort((a, b) => b[1] - a[1])[0];
+  $('kTop').textContent = top ? minShort(top[0]) : '–';
+  $('kTopV').textContent = top && sum ? `${short(top[1])} ден. (${num(top[1] / sum * 100)}%)` : '';
+  const t = lastUpdated && new Date(lastUpdated);
+  if (t && !isNaN(t)) {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Skopje', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).formatToParts(t).map(x => [x.type, x.value]));
+    $('kUpd').textContent = `${p.day}.${p.month}.${p.year}`; $('kUpdT').textContent = `во ${p.hour}:${p.minute} часот`;
+  } else { $('kUpd').textContent = 'Нема податок'; $('kUpdT').textContent = ''; }
+}
+
+/* ============================== Графикони ============================== */
+const yearColor = y => css('--s' + (Math.min(Math.max(y - 2024, 0), 7) + 1));     // бојата е врзана за годината
+const PROC = [                                                                    // бојата е врзана за постапката
+  ['Отворена постапка', '--s1'], ['Поедноставена отворена постапка', '--s2'], ['Набавки од мала вредност', '--s3'],
+  ['Постапка со преговарање без претходно објавување на оглас', '--s7']
+];
+const endLabels = {                                                               // вредност на крајот на столбот
+  id: 'endLabels',
+  afterDatasetsDraw(c) {
+    const x = c.ctx; x.save(); x.font = '12px system-ui, sans-serif'; x.fillStyle = css('--ink-2'); x.textBaseline = 'middle';
+    c.getDatasetMeta(0).data.forEach((b, i) => x.fillText(state.metric === 'amount' ? short(c.data.datasets[0].data[i]) : num(c.data.datasets[0].data[i]), b.x + 6, b.y));
+    x.restore();
+  }
+};
+const crosshair = {
+  id: 'crosshair',
+  beforeDatasetsDraw(c) {
+    const a = c.tooltip?.getActiveElements?.(); if (!a?.length) return;
+    const x = c.ctx, px = a[0].element.x; x.save(); x.strokeStyle = css('--line'); x.lineWidth = 1; x.beginPath(); x.moveTo(px, c.chartArea.top); x.lineTo(px, c.chartArea.bottom); x.stroke(); x.restore();
+  }
+};
+function draw(id, cfg, label) {
+  charts[id]?.destroy(); $(id).setAttribute('aria-label', label);
+  charts[id] = new Chart($(id), cfg);
+}
+const tip = () => ({ backgroundColor: css('--surface'), titleColor: css('--ink-2'), bodyColor: css('--ink'), borderColor: css('--line'), borderWidth: 1, padding: 10, boxPadding: 5, bodyFont: { weight: '600' } });
+const valueAxis = () => ({ beginAtZero: true, grid: { color: css('--grid') }, border: { display: false }, ticks: { color: css('--ink-2'), maxTicksLimit: 6, callback: axisText } });
+const catAxis = () => ({ grid: { display: false }, border: { color: css('--line') }, ticks: { color: css('--ink-2'), autoSkipPadding: 8 } });
+
+function renderTrend(rows) {
+  const both = !state.year && !state.month; $('trendMode').hidden = !both;
+  const years = [...new Set(DATA.map(d => d.year))].sort(), what = state.metric === 'amount' ? 'Износ во денари' : 'Број на договори';
+  const last = DATA.reduce((m, d) => d.date > m ? d.date : m, ''), lastKey = +last.slice(0, 4) * 12 + +last.slice(5, 7);
+  let labels, sets, line = false, title, tips = i => labels[i];
+  if (both && state.trend === 'month') {
+    line = true; labels = MON; title = 'Тренд по месеци'; tips = i => MONTHS[i];
+    sets = years.map(y => { const a = Array(12).fill(0); rows.forEach(d => { if (d.year === y) a[d.month - 1] += val(d); }); return { label: String(y), data: a.map((v, i) => y * 12 + i + 1 > lastKey ? null : v), color: yearColor(y) }; });
+  } else if (!state.year) {
+    labels = years.map(String); title = state.month ? `${MONTHS[state.month - 1]}, споредба по години` : 'Тренд по години';
+    sets = [{ label: what, data: years.map(y => total(rows.filter(d => d.year === y))), color: css('--s1') }];
+  } else if (!state.month) {
+    labels = MON; title = `Тренд по месеци, ${state.year}`; tips = i => `${MONTHS[i]} ${state.year}`;
+    const a = Array(12).fill(0); rows.forEach(d => a[d.month - 1] += val(d)); sets = [{ label: what, data: a, color: yearColor(+state.year) }];
+  } else {
+    const n = new Date(+state.year, +state.month, 0).getDate(); labels = Array.from({ length: n }, (_, i) => String(i + 1));
+    title = `${MONTHS[state.month - 1]} ${state.year}, по денови`; tips = i => `${i + 1} ${MONTHS[state.month - 1].toLowerCase()} ${state.year}`;
+    const a = Array(n).fill(0); rows.forEach(d => a[+d.date.slice(8) - 1] += val(d)); sets = [{ label: what, data: a, color: yearColor(+state.year) }];
+  }
+  $('trendTitle').textContent = title; $('trendSub').textContent = what;
+  draw('cTrend', {
+    type: line ? 'line' : 'bar',
+    data: { labels, datasets: sets.map(s => line
+      ? { label: s.label, data: s.data, borderColor: s.color, backgroundColor: s.color, borderWidth: 2, pointRadius: 3, pointHoverRadius: 5, pointBorderWidth: 0, tension: 0 }
+      : { label: s.label, data: s.data, backgroundColor: s.color, borderRadius: 4, maxBarThickness: 44 }) },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
+      scales: { x: catAxis(), y: valueAxis() },
+      plugins: {
+        legend: { display: line, position: 'top', align: 'start', labels: { color: css('--ink'), usePointStyle: true, pointStyle: 'line', pointStyleWidth: 22,
+          generateLabels: c => c.data.datasets.map((d, i) => ({ text: d.label, datasetIndex: i, hidden: !c.isDatasetVisible(i), strokeStyle: d.borderColor, fillStyle: d.borderColor, fontColor: css('--ink'), lineWidth: 3, pointStyle: 'line' })) } },
+        tooltip: { ...tip(), usePointStyle: line, displayColors: line, callbacks: { title: t => tips(t[0].dataIndex), label: t => line ? `${metricText(t.raw)}  ${t.dataset.label}` : metricText(t.raw), labelColor: t => ({ borderColor: t.dataset.borderColor || css('--s1'), backgroundColor: t.dataset.borderColor || css('--s1'), borderWidth: 2 }), labelPointStyle: () => ({ pointStyle: 'line', rotation: 0 }) } }
+      }
+    },
+    plugins: line ? [crosshair] : []
+  }, `${title}. ${what}.`);
+}
+
+function renderMinistries() {
+  const g = group(filtered(true), 'ministry'), s1 = css('--s1'), dim = css('--muted-bar');
+  $('minSub').textContent = (state.metric === 'amount' ? 'Износ во денари' : 'Број на договори') + (state.min ? '. Избраното министерство е истакнато.' : '. Кликни на столб за да избереш министерство.');
+  $('minPlot').style.height = Math.max(120, g.length * 27 + 20) + 'px';
+  const small = innerWidth < 680, wrap = t => { const max = small ? 19 : 27; return t.length > max ? t.slice(0, max - 1).trimEnd() + '…' : t; };
+  draw('cMin', {
+    type: 'bar',
+    data: { labels: g.map(x => minShort(x[0])), datasets: [{ data: g.map(x => x[1]), backgroundColor: g.map(x => !state.min || x[0] === state.min ? s1 : dim), borderRadius: 4, borderSkipped: 'start', barThickness: 14, minBarLength: 2 }] },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: false, layout: { padding: { right: 76 } },
+      interaction: { mode: 'index', axis: 'y', intersect: false },
+      onHover: (e, a) => { e.native.target.style.cursor = a.length ? 'pointer' : 'default'; },
+      onClick: (e, a) => { if (!a.length) return; const m = g[a[0].index][0]; state.min = state.min === m ? '' : m; $('fMin').value = state.min; state.page = 1; render(); },
+      scales: { x: { display: false, beginAtZero: true }, y: { ...catAxis(), afterFit: a => { if (small) a.width = 142; }, ticks: { color: css('--ink'), autoSkip: false, callback(v) { return wrap(this.getLabelForValue(v)); } } } },
+      plugins: { legend: { display: false }, tooltip: { ...tip(), displayColors: false, callbacks: { label: t => metricText(t.raw) } } }
+    },
+    plugins: [endLabels]
+  }, 'Споредба по министерства: ' + g.slice(0, 5).map(x => `${minShort(x[0])} ${metricText(x[1])}`).join('; '));
+}
+
+function renderProcedures(rows) {
+  const g = new Map(group(rows, 'procedure')), sum = total(rows);
+  const items = PROC.filter(([n]) => g.has(n)).map(([n, c]) => { const v = g.get(n); g.delete(n); return [n, v, css(c)]; });
+  const rest = [...g.values()].reduce((a, b) => a + b, 0);
+  if (rest) items.push([g.size === 1 ? [...g.keys()][0] : 'Останати', rest, css('--muted-bar')]);
+  $('procSub').textContent = state.metric === 'amount' ? 'Удел во вкупниот износ' : 'Удел во бројот на договори';
+  $('procLegend').replaceChildren(...items.map(([n, v, c]) => {
+    const li = el('li'), i = el('i'); i.style.background = c; li.title = metricText(v);
+    li.append(i, el('span', n), el('b', num(sum ? v / sum * 100 : 0, 1) + '%')); return li;
+  }));
+  draw('cProc', {
+    type: 'doughnut',
+    data: { labels: items.map(x => x[0]), datasets: [{ data: items.map(x => x[1]), backgroundColor: items.map(x => x[2]), borderColor: css('--surface'), borderWidth: 2, hoverOffset: 3 }] },
+    options: { responsive: true, maintainAspectRatio: false, animation: false, cutout: '64%', layout: { padding: 4 },
+      plugins: { legend: { display: false }, tooltip: { ...tip(), callbacks: { title: () => '', label: t => metricText(t.raw), afterLabel: t => t.label.length > 34 ? t.label.replace(/^(.{16,34})\s/, '$1\n').split('\n') : t.label } } } }
+  }, 'Вид на постапка: ' + items.map(([n, v]) => `${n} ${num(sum ? v / sum * 100 : 0, 1)}%`).join('; '));
+}
+
+/* ============================== Табела ============================== */
+const COLS = [['date', 'Датум'], ['ministry', 'Министерство'], ['subject', 'Предмет'], ['supplier', 'Добитник'], ['amount', 'Износ (МКД)', 'num'], ['procedure', 'Вид на постапка'], ['contractNumber', 'Број на договор / оглас']];
+function renderTable(rows) {
+  const k = state.sort, dir = state.dir;
+  const numKey = d => { const m = /^(\d+)\/(\d{4})$/.exec(d.contractNumber); return m ? +m[2] * 1e6 + +m[1] : -1; };
+  const cmp = k === 'amount' ? (a, b) => a.amount - b.amount : k === 'date' ? (a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0
+    : k === 'contractNumber' ? (a, b) => numKey(a) - numKey(b) : (() => { const c = new Intl.Collator('mk'); return (a, b) => c.compare(a[k], b[k]); })();
+  rows = [...rows].sort((a, b) => cmp(a, b) * dir);
+  const pages = Math.max(1, Math.ceil(rows.length / state.size)); state.page = Math.min(state.page, pages);
+  const from = (state.page - 1) * state.size, part = rows.slice(from, from + state.size);
+  for (const th of $('thead').children) {
+    const on = th.dataset.k === k; on ? th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending') : th.removeAttribute('aria-sort');
+    th.querySelector('.ar').textContent = on ? (dir > 0 ? ' ↑' : ' ↓') : '';
+  }
+  const td = (l, text, cls) => { const c = el('td', text, cls); c.dataset.l = l; return c; };
+  $('tbody').replaceChildren(...part.map(d => {
+    const tr = el('tr'), m = td('Министерство', minShort(d.ministry)), s = td('Предмет', d.subject || '–'), n = td('Број на договор / оглас', null, 'nw');
+    if (/ - |управа|биро|сектор|инспекторат/i.test(d.authority)) m.append(' ', el('small', d.authority));
+    if (d.terminated) s.append(' ', el('span', '(раскинат)', 'tag'));
+    if (d.entityId) { const a = el('a', d.contractNumber || 'Во ЕСЈН'); a.href = 'https://e-nabavki.gov.mk/PublicAccess/home.aspx#/dossie-acpp/' + d.entityId; a.target = '_blank'; a.rel = 'noopener'; a.title = 'Отвори во ЕСЈН'; n.append(a); }
+    else n.textContent = d.contractNumber || '–';
+    tr.append(td('Датум', fmtDate(d.date), 'nw'), m, s, td('Добитник', d.supplier || 'Не е објавен'), td('Износ (МКД)', num(d.amount, 2), 'num'), td('Вид на постапка', d.procedure), n);
+    return tr;
+  }));
+  if (!part.length) { const tr = el('tr'), c = el('td', 'Нема договори за избраните филтри.', 'empty'); c.colSpan = COLS.length; tr.append(c); $('tbody').append(tr); }
+  $('tblSub').textContent = contractsWord(rows.length) + (rows.length ? `, прикажани ${num(from + 1)}–${num(from + part.length)}` : '');
+  $('pInfo').textContent = `${num(state.page)} од ${num(pages)}`;
+  $('prev').disabled = state.page <= 1; $('next').disabled = state.page >= pages;
+}
+
+/* ============================== Приказ и настани ============================== */
+function render() {
+  const rows = filtered(); renderKpis(rows); renderTable(rows);
+  if (window.Chart) { Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'; renderTrend(rows); renderMinistries(); renderProcedures(rows); }
+  else document.querySelectorAll('.plot').forEach(p => { p.style.height = 'auto'; p.replaceChildren(el('p', 'Графиконот не се вчита. Провери ја интернет-врската и освежи ја страницата.', 'empty')); });
+}
+function themeLabel() { $('themeBtn').textContent = document.documentElement.dataset.theme === 'dark' ? 'Светла тема' : 'Темна тема'; }
+function pressed(box, attr, v) { box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === v))); }
+
+document.addEventListener('DOMContentLoaded', () => {
+  $('thead').append(...COLS.map(([k, t, c]) => {
+    const th = el('th', null, c), b = el('button', t); th.dataset.k = k; th.scope = 'col'; b.type = 'button'; b.append(el('span', '', 'ar')); th.append(b);
+    b.onclick = () => { if (state.sort === k) state.dir *= -1; else { state.sort = k; state.dir = k === 'date' || k === 'amount' || k === 'contractNumber' ? -1 : 1; } state.page = 1; renderTable(filtered()); };
+    return th;
+  }));
+  const on = (id, key) => $(id).addEventListener('change', e => { state[key] = e.target.value; state.page = 1; render(); });
+  on('fMin', 'min'); on('fYear', 'year'); on('fMonth', 'month');
+  let timer; $('fText').addEventListener('input', e => { clearTimeout(timer); timer = setTimeout(() => { state.text = e.target.value; state.page = 1; render(); }, 200); });
+  $('metric').onclick = e => { const m = e.target.dataset.m; if (m) { state.metric = m; pressed($('metric'), 'm', m); render(); } };
+  $('trendMode').onclick = e => { const t = e.target.dataset.t; if (t) { state.trend = t; pressed($('trendMode'), 't', t); render(); } };
+  $('resetBtn').onclick = () => { Object.assign(state, { min: '', year: '', month: '', text: '', page: 1 }); ['fMin', 'fYear', 'fMonth', 'fText'].forEach(i => $(i).value = ''); render(); };
+  $('prev').onclick = () => { state.page--; renderTable(filtered()); };
+  $('next').onclick = () => { state.page++; renderTable(filtered()); };
+  $('pSize').onchange = e => { state.size = +e.target.value; state.page = 1; renderTable(filtered()); };
+  $('importBtn').onclick = () => $('importFile').click();
+  $('importFile').onchange = e => { if (e.target.files[0]) importFile(e.target.files[0]); e.target.value = ''; };
+  $('themeBtn').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('theme', t); } catch (e) {} themeLabel(); render(); };
+  themeLabel(); load();
+});
+</script>
+</body>
+</html>
